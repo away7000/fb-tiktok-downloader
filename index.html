@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FB & TikTok Downloader</title>
+<style>
+body { font-family: Arial; text-align: center; margin-top: 50px; }
+input, select { width: 300px; padding: 10px; margin: 10px; }
+button { padding: 10px 20px; }
+</style>
+</head>
+<body>
+
+<h2>Facebook & TikTok Downloader</h2>
+
+<input type="text" id="url" placeholder="Masukkan URL video..." />
+
+<select id="format">
+  <option value="mp4">Video MP4</option>
+  <option value="mp3">Audio MP3</option>
+</select>
+
+<select id="quality">
+  <option value="best">Kualitas Terbaik</option>
+  <option value="1080">1080p</option>
+  <option value="720">720p</option>
+</select>
+
+<br>
+<button onclick="downloadVideo()">Download</button>
+
+<script>
+function downloadVideo() {
+    const url = document.getElementById("url").value;
+    const format = document.getElementById("format").value;
+    const quality = document.getElementById("quality").value;
+
+    fetch("http://localhost:3000/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, format, quality })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("Gagal download");
+        return response.blob();
+    })
+    .then(blob => {
+        const a = document.createElement("a");
+        const link = URL.createObjectURL(blob);
+        a.href = link;
+        a.download = `output.${format}`;
+        a.click();
+    })
+    .catch(err => alert(err.message));
+}
+</script>
+
+</body>
+</html>
